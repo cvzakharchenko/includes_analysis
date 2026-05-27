@@ -9,6 +9,7 @@
 - Synthetic `All Files (Including Excluded)` scope for bypassing IDE scope checks.
 - Tree and flat-list views for includees and includers.
 - Name/path filter field that keeps parent context in tree mode.
+- Right-click action to use a selected file as the new hierarchy root.
 - Options for direct out-of-scope leaves, repeated includes, full paths, unique descendant counts, and background autoload.
 
 ### Fixed

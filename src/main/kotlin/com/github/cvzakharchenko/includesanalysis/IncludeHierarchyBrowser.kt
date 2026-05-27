@@ -61,6 +61,7 @@ class IncludeHierarchyBrowser(
     private var autoloadRefreshPending = false
     private var filterField: SearchTextField? = null
     private var skipCacheClear = false
+    private var hierarchyBasePath: String? = baseFile.virtualFile?.path
     private val autoloader = IncludeGraphAutoloader(
         cache,
         onDiscoveredFile = { file -> rememberAutoloadFile(file) },
@@ -96,6 +97,8 @@ class IncludeHierarchyBrowser(
 
     override fun createTrees(trees: MutableMap<in String, in JTree>) {
         val popupGroup = DefaultActionGroup().apply {
+            add(UseAsHierarchyRootAction())
+            add(Separator())
             add(FilterByFileNameAction())
         } as ActionGroup
         trees[TYPE_INCLUDEES_TREE] = createIncludeTree(popupGroup)
@@ -121,10 +124,14 @@ class IncludeHierarchyBrowser(
         tree.selectionPath = path
     }
 
-    private fun selectedDescriptorFile(): PsiFile? {
+    private fun selectedDescriptor(): IncludeNodeDescriptor? {
         val tree = runCatching { currentTree }.getOrNull() ?: return null
         val node = tree.selectionPath?.lastPathComponent as? DefaultMutableTreeNode ?: return null
-        return (node.userObject as? IncludeNodeDescriptor)?.file
+        return node.userObject as? IncludeNodeDescriptor
+    }
+
+    private fun selectedDescriptorFile(): PsiFile? {
+        return selectedDescriptor()?.file
     }
 
     override fun createHierarchyTreeStructure(typeName: String, psiElement: PsiElement): HierarchyTreeStructure? {
@@ -475,6 +482,33 @@ class IncludeHierarchyBrowser(
         }
 
         override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.EDT
+    }
+
+    private inner class UseAsHierarchyRootAction : AnAction("Use as Hierarchy Root") {
+        override fun actionPerformed(e: AnActionEvent) {
+            val file = selectedDescriptorFile() ?: return
+            rebaseHierarchy(file)
+        }
+
+        override fun update(e: AnActionEvent) {
+            val file = selectedDescriptorFile()
+            e.presentation.isEnabledAndVisible = file != null && !isCurrentHierarchyBase(file)
+        }
+
+        override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.EDT
+    }
+
+    private fun rebaseHierarchy(file: PsiFile) {
+        hierarchyBasePath = file.virtualFile?.path
+        ApplicationManager.getApplication().runReadAction {
+            setHierarchyBase(file)
+            doRefresh(false)
+        }
+    }
+
+    private fun isCurrentHierarchyBase(file: PsiFile): Boolean {
+        val filePath = file.virtualFile?.path ?: return false
+        return hierarchyBasePath == filePath
     }
 
     private fun replaceFilterText(text: String) {
