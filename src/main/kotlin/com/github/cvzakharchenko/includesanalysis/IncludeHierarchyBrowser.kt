@@ -50,6 +50,7 @@ class IncludeHierarchyBrowser(
         it.filterByPath = settings.filterByPath
         it.showFullPath = settings.showFullPath
         it.showChildrenCount = settings.showChildrenCount
+        it.showDescendantsOfMatchingFiles = settings.showDescendantsOfMatchingFiles
         it.autoload = settings.autoload
         it.filter = IncludeHierarchyFilter.empty(settings.filterByPath)
     }
@@ -358,6 +359,7 @@ class IncludeHierarchyBrowser(
             add(ShowOutOfScopeLeafToggleAction())
             add(HideRepeatedIncludesToggleAction())
             add(FilterByPathToggleAction())
+            add(ShowDescendantsOfMatchingFilesToggleAction())
             add(ShowFullPathToggleAction())
             add(ShowChildrenCountToggleAction())
             add(AutoloadToggleAction())
@@ -431,6 +433,23 @@ class IncludeHierarchyBrowser(
             if (state.showFullPath == value) return
             state.showFullPath = value
             settings.showFullPath = value
+            refreshAllViews()
+        }
+
+        override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.EDT
+    }
+
+    private inner class ShowDescendantsOfMatchingFilesToggleAction : ToggleAction(
+        "Show Descendants of Matching Files",
+        "When a file matches the filter, show all files below it instead of filtering its subtree",
+        null,
+    ) {
+        override fun isSelected(e: AnActionEvent): Boolean = state.showDescendantsOfMatchingFiles
+
+        override fun setSelected(e: AnActionEvent, value: Boolean) {
+            if (state.showDescendantsOfMatchingFiles == value) return
+            state.showDescendantsOfMatchingFiles = value
+            settings.showDescendantsOfMatchingFiles = value
             refreshAllViews()
         }
 

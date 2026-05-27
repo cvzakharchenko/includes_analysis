@@ -17,6 +17,7 @@ class IncludeFilterState(initialScope: SearchScope) {
     var filterByPath: Boolean = false
     var showFullPath: Boolean = false
     var showChildrenCount: Boolean = false
+    var showDescendantsOfMatchingFiles: Boolean = true
     var autoload: Boolean = false
 
     fun acceptsScope(file: VirtualFile?): Boolean {

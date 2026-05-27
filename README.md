@@ -21,7 +21,8 @@ or use the default shortcut `Ctrl+Alt+Shift+I`.
 - **Flat List toggle**: show a deduplicated alphabetical list for either direction.
 - **Filter field**: filter by file name by default, or by file path when enabled.
 - **Options menu**: show direct out-of-scope leaves, hide repeated includes, show paths,
-  show unique descendant counts, and autoload the hierarchy in the background.
+  show descendants under matching files, show unique descendant counts, and autoload
+  the hierarchy in the background.
 
 The result is rendered in the standard Hierarchy tool window, so standard hierarchy
 actions such as refresh, export, and navigation continue to work.

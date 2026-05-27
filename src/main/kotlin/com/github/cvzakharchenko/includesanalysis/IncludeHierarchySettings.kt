@@ -21,6 +21,7 @@ class IncludeHierarchySettings : PersistentStateComponent<IncludeHierarchySettin
     var filterByPath: Boolean = false
     var showFullPath: Boolean = false
     var showChildrenCount: Boolean = false
+    var showDescendantsOfMatchingFiles: Boolean = true
     var autoload: Boolean = false
     var scopeName: String? = null
 

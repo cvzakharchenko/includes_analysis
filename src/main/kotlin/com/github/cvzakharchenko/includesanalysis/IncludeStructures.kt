@@ -25,7 +25,7 @@ class IncludeTreeStructure(
         null,
         file,
         true,
-        showUnfilteredDescendants = state.matchesFilter(file),
+        showUnfilteredDescendants = state.showDescendantsOfMatchingFiles && state.matchesFilter(file),
         showFullPath = state.showFullPath,
     ),
 ) {
@@ -70,8 +70,8 @@ class IncludeTreeStructure(
             .map { childFile ->
                 val childPath = childFile.virtualFile?.path
                 val pruneChildren = state.hideRepeatedIncludes && childPath != null && !shownFilePaths.add(childPath)
-                val showUnfilteredDescendants = descriptor.showUnfilteredDescendants ||
-                    (!filter.isEmpty && cache.matchesFilter(childFile, filter))
+                val showUnfilteredDescendants = state.showDescendantsOfMatchingFiles &&
+                    (descriptor.showUnfilteredDescendants || (!filter.isEmpty && cache.matchesFilter(childFile, filter)))
                 val childDescriptor = IncludeNodeDescriptor(
                     projectRef,
                     descriptor,
