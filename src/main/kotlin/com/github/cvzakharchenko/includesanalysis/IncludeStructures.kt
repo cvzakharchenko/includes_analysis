@@ -20,7 +20,14 @@ class IncludeTreeStructure(
     private val cache: IncludeGraphCache,
 ) : HierarchyTreeStructure(
     projectRef,
-    IncludeNodeDescriptor(projectRef, null, file, true, showFullPath = state.showFullPath),
+    IncludeNodeDescriptor(
+        projectRef,
+        null,
+        file,
+        true,
+        showUnfilteredDescendants = state.matchesFilter(file),
+        showFullPath = state.showFullPath,
+    ),
 ) {
     private val buildLock = Any()
     private val childrenByDescriptor = Collections.synchronizedMap(IdentityHashMap<IncludeNodeDescriptor, Array<Any>>())
@@ -45,30 +52,43 @@ class IncludeTreeStructure(
         val file = descriptor.file
         val scope = state.scope
         val filter = state.filter
+        val effectiveFilter = if (descriptor.showUnfilteredDescendants) {
+            IncludeHierarchyFilter.empty(filter.includePath)
+        } else {
+            filter
+        }
         val showOutOfScopeLeaves = state.showDirectOutOfScopeLeaves
         val showEagerChildCounts = state.showChildrenCount && !isUnboundedIncludeScope(scope)
 
         if (descriptor.pruneChildren || !canExpand(descriptor, scope, cache)) {
-            descriptor.updateChildCount(if (state.showChildrenCount) childCountText(0, 0, filter) else null)
+            descriptor.updateChildCount(if (state.showChildrenCount) childCountText(0, 0, effectiveFilter) else null)
             return EMPTY_CHILDREN
         }
 
-        val childDescriptors = cache.visibleChildFiles(file, direction, scope, filter, showOutOfScopeLeaves)
+        val childDescriptors = cache.visibleChildFiles(file, direction, scope, effectiveFilter, showOutOfScopeLeaves)
             .asSequence()
             .map { childFile ->
                 val childPath = childFile.virtualFile?.path
                 val pruneChildren = state.hideRepeatedIncludes && childPath != null && !shownFilePaths.add(childPath)
+                val showUnfilteredDescendants = descriptor.showUnfilteredDescendants ||
+                    (!filter.isEmpty && cache.matchesFilter(childFile, filter))
                 val childDescriptor = IncludeNodeDescriptor(
                     projectRef,
                     descriptor,
                     childFile,
                     false,
                     pruneChildren = pruneChildren,
+                    showUnfilteredDescendants = showUnfilteredDescendants,
                     showFullPath = state.showFullPath,
                 )
                 childDescriptor.updateChildCount(
                     if (showEagerChildCounts) {
-                        visibleDescendantCountText(childDescriptor, scope, filter, showOutOfScopeLeaves)
+                        visibleDescendantCountText(
+                            childDescriptor,
+                            scope,
+                            childCountFilter(childDescriptor),
+                            showOutOfScopeLeaves,
+                        )
                     } else {
                         null
                     },
@@ -79,7 +99,7 @@ class IncludeTreeStructure(
 
         descriptor.updateChildCount(
             if (state.showChildrenCount) {
-                visibleDescendantCountText(descriptor, scope, filter, showOutOfScopeLeaves)
+                visibleDescendantCountText(descriptor, scope, effectiveFilter, showOutOfScopeLeaves)
             } else {
                 null
             },
@@ -106,6 +126,13 @@ class IncludeTreeStructure(
             ancestorFilePaths(descriptor),
         )
     }
+
+    private fun childCountFilter(descriptor: IncludeNodeDescriptor): IncludeHierarchyFilter =
+        if (descriptor.showUnfilteredDescendants) {
+            IncludeHierarchyFilter.empty(state.filter.includePath)
+        } else {
+            state.filter
+        }
 }
 
 class FlatIncludeStructure(

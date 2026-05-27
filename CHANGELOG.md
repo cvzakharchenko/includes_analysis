@@ -14,3 +14,4 @@
 ### Fixed
 
 - Kept descendant counts responsive for the unbounded all-files scope.
+- Tree filtering now shows the full subtree under files that directly match the filter.

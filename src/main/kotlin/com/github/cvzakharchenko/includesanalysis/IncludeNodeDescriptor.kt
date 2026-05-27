@@ -13,6 +13,7 @@ class IncludeNodeDescriptor(
     val file: PsiFile,
     isBase: Boolean,
     val pruneChildren: Boolean = false,
+    val showUnfilteredDescendants: Boolean = false,
     private val showFullPath: Boolean = false,
     private var childCount: String? = null,
 ) : HierarchyNodeDescriptor(project, parentDescriptor, file, isBase) {
