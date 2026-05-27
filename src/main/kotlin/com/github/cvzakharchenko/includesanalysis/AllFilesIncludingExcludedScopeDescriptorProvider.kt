@@ -22,7 +22,7 @@ internal fun isUnboundedIncludeScope(scope: SearchScope): Boolean =
     scope is UnboundedIncludeScope
 
 private class AllFilesIncludingExcludedScopeDescriptor(scope: AllFilesIncludingExcludedScope) : ScopeDescriptor(scope) {
-    override fun getIcon(): Icon = AllIcons.General.Warning
+    override fun getIcon(): Icon = AllIcons.Actions.Selectall
 }
 
 private class AllFilesIncludingExcludedScope(project: Project) : GlobalSearchScope(project), UnboundedIncludeScope {
