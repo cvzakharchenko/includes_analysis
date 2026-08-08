@@ -20,6 +20,7 @@ or use the default shortcut `Ctrl+Alt+Shift+I`.
   that include the current file.
 - **Flat List toggle**: show a deduplicated alphabetical list for either direction.
 - **Filter field**: filter by file name by default, or by file path when enabled.
+- **File context menu**: copy the file name, project-relative path, or visible include chain.
 - **Options menu**: show direct out-of-scope leaves, hide repeated includes, show paths,
   show descendants under matching files, show unique descendant counts, and autoload
   the hierarchy in the background.

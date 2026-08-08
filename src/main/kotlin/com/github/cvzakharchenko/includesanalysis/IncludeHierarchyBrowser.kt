@@ -18,6 +18,7 @@ import com.intellij.openapi.actionSystem.Separator
 import com.intellij.openapi.actionSystem.ToggleAction
 import com.intellij.openapi.actionSystem.ex.CustomComponentAction
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.ide.CopyPasteManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import com.intellij.psi.PsiElement
@@ -28,6 +29,7 @@ import com.intellij.ui.PopupHandler
 import com.intellij.ui.SearchTextField
 import com.intellij.util.Alarm
 import java.awt.Dimension
+import java.awt.datatransfer.StringSelection
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import java.util.Comparator
@@ -99,6 +101,12 @@ class IncludeHierarchyBrowser(
     override fun createTrees(trees: MutableMap<in String, in JTree>) {
         val popupGroup = DefaultActionGroup().apply {
             add(UseAsHierarchyRootAction())
+            add(Separator())
+            add(CopySelectedFileTextAction("Copy File Name") { descriptor -> descriptor.file.name })
+            add(CopySelectedFileTextAction("Copy Relative File Path") { descriptor -> relativeFilePath(descriptor.file) })
+            add(CopySelectedFileTextAction("Copy Include Chain") { descriptor ->
+                if (state.flat) null else includeChainText(descriptor)
+            })
             add(Separator())
             add(FilterByFileNameAction())
         } as ActionGroup
@@ -501,6 +509,33 @@ class IncludeHierarchyBrowser(
         }
 
         override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.EDT
+    }
+
+    private inner class CopySelectedFileTextAction(
+        text: String,
+        private val textProvider: (IncludeNodeDescriptor) -> String?,
+    ) : AnAction(text) {
+        override fun actionPerformed(e: AnActionEvent) {
+            val text = selectedDescriptor()?.let(textProvider) ?: return
+            CopyPasteManager.getInstance().setContents(StringSelection(text))
+        }
+
+        override fun update(e: AnActionEvent) {
+            e.presentation.isEnabledAndVisible = selectedDescriptor()?.let(textProvider) != null
+        }
+
+        override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.EDT
+    }
+
+    private fun includeChainText(descriptor: IncludeNodeDescriptor): String {
+        val fileNames = mutableListOf<String>()
+        var current: NodeDescriptor<*>? = descriptor
+        while (current is IncludeNodeDescriptor) {
+            fileNames.add(current.file.name)
+            current = current.parentDescriptor
+        }
+        fileNames.reverse()
+        return formatIncludeChain(fileNames, state.direction)
     }
 
     private inner class UseAsHierarchyRootAction : AnAction("Use as Hierarchy Root") {

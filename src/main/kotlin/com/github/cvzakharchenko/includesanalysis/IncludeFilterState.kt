@@ -87,15 +87,3 @@ internal fun childCountText(
     val totalText = if (truncated) "$totalCount+" else totalCount.toString()
     return if (filter.isEmpty) totalText else "$filteredCount / $totalText"
 }
-
-internal fun displayPath(file: PsiFile): String {
-    val virtualFile = file.virtualFile ?: return file.name
-    val basePath = file.project.basePath?.replace('\\', '/') ?: return virtualFile.path
-    val normalizedPath = virtualFile.path.replace('\\', '/')
-    val root = basePath.trimEnd('/')
-    return when {
-        normalizedPath == root -> file.name
-        normalizedPath.startsWith("$root/") -> normalizedPath.removePrefix("$root/")
-        else -> virtualFile.path
-    }
-}

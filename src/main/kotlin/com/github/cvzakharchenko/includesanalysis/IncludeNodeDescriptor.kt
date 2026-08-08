@@ -25,7 +25,7 @@ class IncludeNodeDescriptor(
         text.ending.addText(file.name, fileNameAttributes())
         childCount?.let { text.ending.addText(" ($it)", getPackageNameAttributes()) }
         if (showFullPath) {
-            text.ending.addText(" (${displayPath(file)})", getPackageNameAttributes())
+            text.ending.addText(" (${relativeFilePath(file)})", getPackageNameAttributes())
         }
         myHighlightedText = text
         myName = highlightedText.text
